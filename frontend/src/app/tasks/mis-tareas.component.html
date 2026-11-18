@@ -1,0 +1,73 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Mis tareas</h1>
+    <p class="text-muted small mb-0">
+      Tareas asignadas a <strong>{{ username }}</strong> (GET /api/tareas/mias).
+    </p>
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-primary" (click)="cargar()">
+    <i class="fa-solid fa-rotate me-1"></i>Actualizar
+  </button>
+</div>
+
+@if (error) {
+  <div class="alert alert-danger">{{ error }}</div>
+}
+
+@if (cargando) {
+  <div class="text-muted">Cargando...</div>
+} @else if (tareas.length === 0) {
+  <div class="alert alert-light border">
+    No tienes tareas asignadas.
+    @if (esAdmin) {
+      <span class="text-muted"> (El admin normalmente no recibe asignaciones de operador.)</span>
+    }
+  </div>
+} @else {
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Tarea</th>
+            <th>Proyecto</th>
+            <th>Estado</th>
+            <th class="text-center">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of tareas; track t.id) {
+            <tr>
+              <td [class.text-decoration-line-through]="t.completada">{{ t.titulo }}</td>
+              <td>
+                @if (t.proyectoId) {
+                  <a [routerLink]="['/projects', t.proyectoId, 'tareas']">
+                    {{ t.proyectoTitulo || ('#' + t.proyectoId) }}
+                  </a>
+                } @else {
+                  —
+                }
+              </td>
+              <td>
+                @if (t.completada) {
+                  <span class="badge text-bg-success">Hecha</span>
+                } @else {
+                  <span class="badge text-bg-secondary">Pendiente</span>
+                }
+              </td>
+              <td class="text-center">
+                @if (!t.completada) {
+                  <button type="button" class="btn btn-sm btn-success" (click)="completar(t)">
+                    Completar
+                  </button>
+                } @else {
+                  <span class="text-muted small">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

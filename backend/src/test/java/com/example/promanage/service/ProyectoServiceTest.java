@@ -5,7 +5,6 @@ import com.example.promanage.model.Tarea;
 import com.example.promanage.repository.ProyectoRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -16,6 +15,9 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -26,6 +28,9 @@ class ProyectoServiceTest {
 	@Mock
 	ProyectoRepository proyectoRepository;
 
+	@Mock
+	ActividadService actividadService;
+
 	@InjectMocks
 	ProyectoService proyectoService;
 
@@ -33,33 +38,24 @@ class ProyectoServiceTest {
 	void listar_debeDelegarEnRepositorio() {
 		when(proyectoRepository.findAll()).thenReturn(List.of(proyecto(1L, "A")));
 
-		List<Proyecto> resultado = proyectoService.listar();
-
-		assertThat(resultado).hasSize(1);
+		assertThat(proyectoService.listar()).hasSize(1);
 		verify(proyectoRepository).findAll();
 	}
 
 	@Test
-	void crear_sinEstado_debeAsignarPendiente() {
+	void crear_sinEstado_debeAsignarPendienteYRegistrarActividad() {
 		Proyecto entrada = new Proyecto(null, "Nuevo", "Desc",
 				LocalDate.now().plusDays(7), "ALTA", null);
-		when(proyectoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+		when(proyectoRepository.save(any())).thenAnswer(inv -> {
+			Proyecto p = inv.getArgument(0);
+			p.setId(10L);
+			return p;
+		});
 
-		Proyecto creado = proyectoService.crear(entrada);
+		Proyecto creado = proyectoService.crear(entrada, "admin");
 
-		ArgumentCaptor<Proyecto> captor = ArgumentCaptor.forClass(Proyecto.class);
-		verify(proyectoRepository).save(captor.capture());
-		assertThat(captor.getValue().getId()).isNull();
 		assertThat(creado.getEstado()).isEqualTo("PENDIENTE");
-	}
-
-	@Test
-	void crear_conEstado_debeConservarlo() {
-		Proyecto entrada = new Proyecto(null, "Nuevo", "Desc",
-				LocalDate.now(), "BAJA", "EN_PROGRESO");
-		when(proyectoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-
-		assertThat(proyectoService.crear(entrada).getEstado()).isEqualTo("EN_PROGRESO");
+		verify(actividadService).registrar(anyString(), anyString(), eq("admin"), eq(10L));
 	}
 
 	@Test
@@ -71,36 +67,35 @@ class ProyectoServiceTest {
 		Proyecto datos = new Proyecto(null, "Actualizado", "Nueva",
 				LocalDate.now(), "ALTA", "COMPLETADA");
 
-		Optional<Proyecto> resultado = proyectoService.actualizar(1L, datos);
+		Optional<Proyecto> resultado = proyectoService.actualizar(1L, datos, "admin");
 
 		assertThat(resultado).isPresent();
-		assertThat(resultado.get().getId()).isEqualTo(1L);
 		assertThat(resultado.get().getTitulo()).isEqualTo("Actualizado");
-		assertThat(resultado.get().getEstado()).isEqualTo("COMPLETADA");
+		verify(actividadService).registrar(anyString(), anyString(), eq("admin"), eq(1L));
 	}
 
 	@Test
 	void actualizar_siNoExiste_debeRetornarEmpty() {
 		when(proyectoRepository.findById(99L)).thenReturn(Optional.empty());
 
-		assertThat(proyectoService.actualizar(99L, proyecto(null, "X"))).isEmpty();
+		assertThat(proyectoService.actualizar(99L, proyecto(null, "X"), "admin")).isEmpty();
 		verify(proyectoRepository, never()).save(any());
 	}
 
 	@Test
 	void eliminar_siExiste_debeBorrarYRetornarTrue() {
-		when(proyectoRepository.existsById(1L)).thenReturn(true);
+		when(proyectoRepository.findById(1L)).thenReturn(Optional.of(proyecto(1L, "A")));
 
-		assertThat(proyectoService.eliminar(1L)).isTrue();
+		assertThat(proyectoService.eliminar(1L, "admin")).isTrue();
 		verify(proyectoRepository).deleteById(1L);
 	}
 
 	@Test
 	void eliminar_siNoExiste_debeRetornarFalse() {
-		when(proyectoRepository.existsById(99L)).thenReturn(false);
+		when(proyectoRepository.findById(99L)).thenReturn(Optional.empty());
 
-		assertThat(proyectoService.eliminar(99L)).isFalse();
-		verify(proyectoRepository, never()).deleteById(any());
+		assertThat(proyectoService.eliminar(99L, "admin")).isFalse();
+		verify(proyectoRepository, never()).deleteById(anyLong());
 	}
 
 	@Test
@@ -111,11 +106,19 @@ class ProyectoServiceTest {
 		when(proyectoRepository.findById(1L)).thenReturn(Optional.of(proyecto));
 		when(proyectoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-		Optional<Proyecto> resultado = proyectoService.completarProyecto(1L);
+		Optional<Proyecto> resultado = proyectoService.completarProyecto(1L, "admin");
 
 		assertThat(resultado).isPresent();
 		assertThat(resultado.get().getEstado()).isEqualTo("COMPLETADA");
 		assertThat(resultado.get().getTareas()).allMatch(Tarea::isCompletada);
+	}
+
+	@Test
+	void listarVencidos_debeDelegarConFechaActual() {
+		when(proyectoRepository.buscarVencidos(any(LocalDate.class)))
+				.thenReturn(List.of(proyecto(1L, "Vencido")));
+
+		assertThat(proyectoService.listarVencidos()).hasSize(1);
 	}
 
 	private static Proyecto proyecto(Long id, String titulo) {

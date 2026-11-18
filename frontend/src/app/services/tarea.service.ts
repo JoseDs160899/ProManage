@@ -17,6 +17,10 @@ export class TareaService {
     return this.http.get<Tarea[]>(`${this.apiUrl}/proyecto/${proyectoId}/pendientes`);
   }
 
+  listarMias(): Observable<Tarea[]> {
+    return this.http.get<Tarea[]>(`${this.apiUrl}/mias`);
+  }
+
   crear(proyectoId: number, titulo: string, operadorId?: number | null): Observable<Tarea> {
     return this.http.post<Tarea>(`${this.apiUrl}/proyecto/${proyectoId}`, {
       titulo,

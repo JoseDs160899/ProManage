@@ -5,9 +5,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Proyecto } from '../models/proyecto.model';
 import { Tarea } from '../models/tarea.model';
 import { Usuario } from '../models/usuario.model';
+import { Nota } from '../models/nota.model';
 import { ProyectoService } from '../services/proyecto.service';
 import { TareaService } from '../services/tarea.service';
 import { UsuarioService } from '../services/usuario.service';
+import { NotaService } from '../services/nota.service';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -22,17 +24,22 @@ export class ProjectTasksComponent implements OnInit {
   private readonly proyectoService = inject(ProyectoService);
   private readonly tareaService = inject(TareaService);
   private readonly usuarioService = inject(UsuarioService);
+  private readonly notaService = inject(NotaService);
   private readonly authService = inject(AuthService);
 
   proyecto?: Proyecto;
   tareas: Tarea[] = [];
+  notas: Nota[] = [];
   operadores: Usuario[] = [];
   proyectoId = 0;
   cargando = true;
+  cargandoNotas = true;
   error = '';
   nuevaTarea = '';
+  nuevaNota = '';
   operadorSeleccionado: number | null = null;
   enviando = false;
+  enviandoNota = false;
   soloPendientes = false;
 
   get esAdmin(): boolean {
@@ -55,6 +62,7 @@ export class ProjectTasksComponent implements OnInit {
     this.proyectoId = Number(this.route.snapshot.paramMap.get('id'));
     this.cargarProyecto();
     this.cargarTareas();
+    this.cargarNotas();
     this.cargarOperadores();
   }
 
@@ -181,6 +189,52 @@ export class ProjectTasksComponent implements OnInit {
         this.cargarProyecto();
       },
       error: () => (this.error = 'No se pudo eliminar la tarea.')
+    });
+  }
+
+  cargarNotas(): void {
+    this.cargandoNotas = true;
+    this.notaService.listarPorProyecto(this.proyectoId).subscribe({
+      next: (data) => {
+        this.notas = data;
+        this.cargandoNotas = false;
+      },
+      error: () => {
+        this.error = 'No se pudieron cargar las notas.';
+        this.cargandoNotas = false;
+      }
+    });
+  }
+
+  agregarNota(): void {
+    const contenido = this.nuevaNota.trim();
+    if (!contenido) {
+      return;
+    }
+    this.enviandoNota = true;
+    this.notaService.crear(this.proyectoId, contenido).subscribe({
+      next: () => {
+        this.nuevaNota = '';
+        this.enviandoNota = false;
+        this.cargarNotas();
+      },
+      error: () => {
+        this.error = 'No se pudo agregar la nota.';
+        this.enviandoNota = false;
+      }
+    });
+  }
+
+  eliminarNota(nota: Nota): void {
+    if (!this.esAdmin || !nota.id) {
+      return;
+    }
+    if (!confirm('¿Eliminar esta nota?')) {
+      return;
+    }
+    this.notaService.eliminar(nota.id).subscribe({
+      next: () => this.cargarNotas(),
+      error: () => (this.error = 'No se pudo eliminar la nota.')
     });
   }
 

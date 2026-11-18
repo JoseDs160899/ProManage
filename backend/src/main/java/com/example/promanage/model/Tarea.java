@@ -1,7 +1,8 @@
 package com.example.promanage.model;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -12,6 +13,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
+import org.hibernate.Hibernate;
+import org.hibernate.proxy.HibernateProxy;
 
 /**
  * Tarea perteneciente a un {@link Proyecto}. Puede asignarse a un operador.
@@ -33,7 +36,6 @@ public class Tarea {
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "proyecto_id", nullable = false)
-	@JsonBackReference
 	private Proyecto proyecto;
 
 	/** Operador responsable de ejecutar la tarea (asignado por ADMIN). */
@@ -81,6 +83,7 @@ public class Tarea {
 		this.completada = completada;
 	}
 
+	@JsonIgnore
 	public Proyecto getProyecto() {
 		return proyecto;
 	}
@@ -95,5 +98,27 @@ public class Tarea {
 
 	public void setOperador(Usuario operador) {
 		this.operador = operador;
+	}
+
+	@JsonProperty("proyectoId")
+	public Long getProyectoId() {
+		if (proyecto == null) {
+			return null;
+		}
+		if (proyecto instanceof HibernateProxy proxy) {
+			return (Long) proxy.getHibernateLazyInitializer().getIdentifier();
+		}
+		return proyecto.getId();
+	}
+
+	@JsonProperty("proyectoTitulo")
+	public String getProyectoTitulo() {
+		if (proyecto == null) {
+			return null;
+		}
+		if (!Hibernate.isInitialized(proyecto)) {
+			return null;
+		}
+		return proyecto.getTitulo();
 	}
 }

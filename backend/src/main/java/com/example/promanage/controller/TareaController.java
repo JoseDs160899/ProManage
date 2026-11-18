@@ -32,6 +32,17 @@ public class TareaController {
 		return tareaService.listarPendientesPorProyecto(proyectoId);
 	}
 
+	/** Mis tareas: OPERADOR ve las suyas; ADMIN puede consultar por username. */
+	@GetMapping("/mias")
+	public List<Tarea> listarMias(Authentication authentication) {
+		return tareaService.listarPorOperador(authentication.getName());
+	}
+
+	@GetMapping("/operador/{username}")
+	public List<Tarea> listarPorOperador(@PathVariable String username) {
+		return tareaService.listarPorOperador(username);
+	}
+
 	@PostMapping("/proyecto/{proyectoId}")
 	public ResponseEntity<Tarea> crear(
 			@PathVariable Long proyectoId,

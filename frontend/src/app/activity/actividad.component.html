@@ -1,0 +1,52 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">
+      <i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Historial de actividad
+    </h1>
+    <p class="text-muted small mb-0">
+      Auditoría de altas, cambios, completados y notas registradas por el sistema.
+    </p>
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-primary" (click)="cargar()">
+    <i class="fa-solid fa-rotate me-1"></i>Actualizar
+  </button>
+</div>
+
+@if (error) {
+  <div class="alert alert-danger">{{ error }}</div>
+}
+
+@if (cargando) {
+  <div class="text-muted">Cargando actividad...</div>
+} @else {
+  <p class="text-muted small mb-3">
+    <i class="fa-solid fa-link me-1"></i>{{ origen }} · {{ actividades.length }} eventos recientes
+  </p>
+
+  @if (actividades.length === 0) {
+    <div class="alert alert-light border mb-0">
+      Aún no hay actividad registrada. Crea o edita un proyecto para generar eventos.
+    </div>
+  } @else {
+    <ul class="list-group shadow-sm">
+      @for (a of actividades; track a.id) {
+        <li class="list-group-item">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+              <span class="badge me-2" [class]="tipoBadge(a.tipo)">{{ a.tipo }}</span>
+              <span>{{ a.detalle }}</span>
+            </div>
+            <div class="text-muted small text-nowrap">
+              <i class="fa-solid fa-user me-1"></i>{{ a.usuario }}
+              · {{ a.creadoEn | date:'dd/MM/yyyy HH:mm' }}
+              @if (a.proyectoId) {
+                ·
+                <a [routerLink]="['/projects', a.proyectoId, 'tareas']">Proyecto #{{ a.proyectoId }}</a>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

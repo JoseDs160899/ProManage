@@ -61,4 +61,19 @@ class ProyectoRepositoryTest {
 		assertThat(guardado.getId()).isNotNull();
 		assertThat(repository.findById(guardado.getId())).isPresent();
 	}
+
+	@Test
+	void buscarVencidos_debeExcluirCompletadosYFuturos() {
+		repository.deleteAll();
+		repository.save(new Proyecto(null, "Vencido", "d",
+				LocalDate.now().minusDays(3), "ALTA", "PENDIENTE"));
+		repository.save(new Proyecto(null, "Futuro", "d",
+				LocalDate.now().plusDays(5), "MEDIA", "PENDIENTE"));
+		repository.save(new Proyecto(null, "Completado viejo", "d",
+				LocalDate.now().minusDays(10), "BAJA", "COMPLETADA"));
+
+		assertThat(repository.buscarVencidos(LocalDate.now()))
+				.extracting(Proyecto::getTitulo)
+				.containsExactly("Vencido");
+	}
 }

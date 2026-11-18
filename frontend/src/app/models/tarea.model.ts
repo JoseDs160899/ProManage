@@ -5,4 +5,6 @@ export interface Tarea {
   titulo: string;
   completada: boolean;
   operador?: Usuario | null;
+  proyectoId?: number;
+  proyectoTitulo?: string;
 }

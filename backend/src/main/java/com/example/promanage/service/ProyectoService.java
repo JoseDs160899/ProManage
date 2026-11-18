@@ -6,6 +6,7 @@ import com.example.promanage.repository.ProyectoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,9 +14,11 @@ import java.util.Optional;
 public class ProyectoService {
 
 	private final ProyectoRepository proyectoRepository;
+	private final ActividadService actividadService;
 
-	public ProyectoService(ProyectoRepository proyectoRepository) {
+	public ProyectoService(ProyectoRepository proyectoRepository, ActividadService actividadService) {
 		this.proyectoRepository = proyectoRepository;
+		this.actividadService = actividadService;
 	}
 
 	@Transactional(readOnly = true)
@@ -39,21 +42,42 @@ public class ProyectoService {
 	}
 
 	@Transactional(readOnly = true)
+	public List<Proyecto> buscarPorPrioridad(String prioridad) {
+		return proyectoRepository.buscarPorPrioridad(prioridad);
+	}
+
+	@Transactional(readOnly = true)
+	public List<Proyecto> listarVencidos() {
+		return proyectoRepository.buscarVencidos(LocalDate.now());
+	}
+
+	@Transactional(readOnly = true)
+	public long contarVencidos() {
+		return proyectoRepository.contarVencidos(LocalDate.now());
+	}
+
+	@Transactional(readOnly = true)
 	public long contarPorEstado(String estado) {
 		return proyectoRepository.contarPorEstado(estado);
 	}
 
 	@Transactional
-	public Proyecto crear(Proyecto proyecto) {
+	public Proyecto crear(Proyecto proyecto, String usuario) {
 		proyecto.setId(null);
 		if (proyecto.getEstado() == null || proyecto.getEstado().isBlank()) {
 			proyecto.setEstado("PENDIENTE");
 		}
-		return proyectoRepository.save(proyecto);
+		Proyecto guardado = proyectoRepository.save(proyecto);
+		actividadService.registrar(
+				"PROYECTO_CREADO",
+				"Se creó el proyecto: " + guardado.getTitulo(),
+				usuario != null ? usuario : "sistema",
+				guardado.getId());
+		return guardado;
 	}
 
 	@Transactional
-	public Optional<Proyecto> actualizar(Long id, Proyecto datos) {
+	public Optional<Proyecto> actualizar(Long id, Proyecto datos, String usuario) {
 		return proyectoRepository.findById(id).map(existente -> {
 			existente.setTitulo(datos.getTitulo());
 			existente.setDescripcion(datos.getDescripcion());
@@ -62,32 +86,46 @@ public class ProyectoService {
 			if (datos.getEstado() != null && !datos.getEstado().isBlank()) {
 				existente.setEstado(datos.getEstado());
 			}
-			return proyectoRepository.save(existente);
+			Proyecto guardado = proyectoRepository.save(existente);
+			actividadService.registrar(
+					"PROYECTO_ACTUALIZADO",
+					"Se actualizó el proyecto: " + guardado.getTitulo(),
+					usuario != null ? usuario : "sistema",
+					guardado.getId());
+			return guardado;
 		});
 	}
 
 	@Transactional
-	public boolean eliminar(Long id) {
-		if (!proyectoRepository.existsById(id)) {
+	public boolean eliminar(Long id, String usuario) {
+		Optional<Proyecto> opt = proyectoRepository.findById(id);
+		if (opt.isEmpty()) {
 			return false;
 		}
+		String titulo = opt.get().getTitulo();
 		proyectoRepository.deleteById(id);
+		actividadService.registrar(
+				"PROYECTO_ELIMINADO",
+				"Se eliminó el proyecto: " + titulo,
+				usuario != null ? usuario : "sistema",
+				id);
 		return true;
 	}
 
-	/**
-	 * Operación transaccional: marca el proyecto como COMPLETADA y, en la misma
-	 * transacción, completa todas sus tareas. Si algo falla, se revierte todo
-	 * (consistencia). Devuelve el proyecto actualizado o vacío si no existe.
-	 */
 	@Transactional
-	public Optional<Proyecto> completarProyecto(Long id) {
+	public Optional<Proyecto> completarProyecto(Long id, String usuario) {
 		return proyectoRepository.findById(id).map(proyecto -> {
 			proyecto.setEstado("COMPLETADA");
 			for (Tarea tarea : proyecto.getTareas()) {
 				tarea.setCompletada(true);
 			}
-			return proyectoRepository.save(proyecto);
+			Proyecto guardado = proyectoRepository.save(proyecto);
+			actividadService.registrar(
+					"PROYECTO_COMPLETADO",
+					"Se completó el proyecto y sus tareas: " + guardado.getTitulo(),
+					usuario != null ? usuario : "sistema",
+					guardado.getId());
+			return guardado;
 		});
 	}
 }

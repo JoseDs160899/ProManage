@@ -1,0 +1,49 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Estado de la API</h1>
+    <p class="text-muted small mb-0">
+      Evidencia de integración: Angular consume un endpoint <strong>público</strong> sin JWT.
+    </p>
+  </div>
+  <button type="button" class="btn btn-sm btn-primary" (click)="probar()">
+    <i class="fa-solid fa-plug me-1"></i>Probar conexión
+  </button>
+</div>
+
+@if (error) {
+  <div class="alert alert-danger">{{ error }}</div>
+}
+
+@if (cargando) {
+  <div class="text-muted">Llamando a {{ ruta }}...</div>
+} @else {
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">
+          <i class="fa-solid fa-globe me-2 text-success"></i>/api/publico/saludo
+        </div>
+        <div class="card-body">
+          <p class="small text-muted">Recorrido: componente → PublicoService → HttpClient → Spring Boot → JSON</p>
+          @if (saludo) {
+            <pre class="json-box mb-0">{{ saludo | json }}</pre>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">
+          <i class="fa-solid fa-heart-pulse me-2 text-primary"></i>/api/publico/estado
+        </div>
+        <div class="card-body">
+          @if (estado) {
+            <pre class="json-box mb-0">{{ estado | json }}</pre>
+          } @else {
+            <div class="text-muted">Sin respuesta de estado.</div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -17,4 +17,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
 	@Query("SELECT u FROM Usuario u WHERE u.rol = 'OPERADOR' ORDER BY u.username ASC")
 	List<Usuario> listarOperadores();
+
+	@Query("SELECT COUNT(u) FROM Usuario u WHERE u.rol = 'OPERADOR'")
+	long contarOperadores();
+
+	@Query("SELECT u FROM Usuario u ORDER BY u.rol ASC, u.username ASC")
+	List<Usuario> listarTodos();
 }

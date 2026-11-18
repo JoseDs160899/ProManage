@@ -149,3 +149,53 @@
     }
   </div>
 </div>
+
+<div class="card shadow-sm mt-3">
+  <div class="card-header bg-white">
+    <strong><i class="fa-solid fa-note-sticky me-2 text-warning"></i>Notas del proyecto</strong>
+  </div>
+  <div class="card-body">
+    <form class="row g-2 mb-3" (ngSubmit)="agregarNota()">
+      <div class="col-md-10">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Escribe un comentario o avance..."
+          [(ngModel)]="nuevaNota"
+          name="nuevaNota"
+          maxlength="500"
+          required
+        />
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-warning w-100" [disabled]="enviandoNota || !nuevaNota.trim()">
+          <i class="fa-solid fa-plus me-1"></i>Nota
+        </button>
+      </div>
+    </form>
+
+    @if (cargandoNotas) {
+      <div class="text-muted">Cargando notas...</div>
+    } @else if (notas.length === 0) {
+      <div class="text-muted">Sin notas todavía.</div>
+    } @else {
+      <ul class="list-group list-group-flush">
+        @for (n of notas; track n.id) {
+          <li class="list-group-item px-0 d-flex justify-content-between gap-2">
+            <div>
+              <div>{{ n.contenido }}</div>
+              <small class="text-muted">
+                {{ n.autor }} · {{ n.creadoEn | date:'dd/MM/yyyy HH:mm' }}
+              </small>
+            </div>
+            @if (esAdmin) {
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarNota(n)">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</div>

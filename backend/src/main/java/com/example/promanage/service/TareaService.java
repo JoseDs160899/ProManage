@@ -40,6 +40,11 @@ public class TareaService {
 		return tareaRepository.buscarPendientesPorProyecto(proyectoId);
 	}
 
+	@Transactional(readOnly = true)
+	public List<Tarea> listarPorOperador(String username) {
+		return tareaRepository.buscarPorOperador(username);
+	}
+
 	/** Crea una tarea asociada a un proyecto y opcionalmente a un operador. */
 	@Transactional
 	public Optional<Tarea> crear(Long proyectoId, String titulo, Long operadorId) {

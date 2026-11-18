@@ -1,0 +1,8 @@
+.json-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 1rem;
+  font-size: 0.82rem;
+  overflow: auto;
+}

@@ -18,20 +18,17 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Prueba la capa web del controlador. Se desactivan los filtros de seguridad
- * (addFilters = false) para probar el comportamiento HTTP del endpoint de forma
- * aislada; la autorización por roles se valida en pruebas de integración/manuales.
- */
 @WebMvcTest(ProyectoController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class ProyectoControllerTest {
@@ -45,7 +42,6 @@ class ProyectoControllerTest {
 	@MockitoBean
 	ProyectoService proyectoService;
 
-	// Necesarios para que el JwtAuthenticationFilter (bean Filter) pueda construirse.
 	@MockitoBean
 	JwtService jwtService;
 
@@ -73,7 +69,7 @@ class ProyectoControllerTest {
 	@Test
 	void crear_debeRetornar201() throws Exception {
 		Proyecto body = new Proyecto(null, "Nuevo", "d", LocalDate.now(), "MEDIA", null);
-		when(proyectoService.crear(any())).thenReturn(
+		when(proyectoService.crear(any(), anyString())).thenReturn(
 				new Proyecto(3L, "Nuevo", "d", LocalDate.now(), "MEDIA", "PENDIENTE"));
 
 		mockMvc.perform(post("/api/projects")
@@ -87,7 +83,7 @@ class ProyectoControllerTest {
 	@Test
 	void actualizar_inexistente_debeRetornar404() throws Exception {
 		Proyecto body = new Proyecto(null, "Valido", "d", LocalDate.now(), "ALTA", "PENDIENTE");
-		when(proyectoService.actualizar(eq(99L), any())).thenReturn(Optional.empty());
+		when(proyectoService.actualizar(eq(99L), any(), anyString())).thenReturn(Optional.empty());
 
 		mockMvc.perform(put("/api/projects/99")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -97,20 +93,29 @@ class ProyectoControllerTest {
 
 	@Test
 	void completar_existente_debeRetornar200() throws Exception {
-		when(proyectoService.completarProyecto(1L)).thenReturn(Optional.of(
+		when(proyectoService.completarProyecto(eq(1L), anyString())).thenReturn(Optional.of(
 				new Proyecto(1L, "A", "d", LocalDate.now(), "ALTA", "COMPLETADA")));
 
-		mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-						.patch("/api/projects/1/completar"))
+		mockMvc.perform(patch("/api/projects/1/completar"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.estado").value("COMPLETADA"));
 	}
 
 	@Test
 	void eliminar_existente_debeRetornar204() throws Exception {
-		when(proyectoService.eliminar(1L)).thenReturn(true);
+		when(proyectoService.eliminar(eq(1L), anyString())).thenReturn(true);
 
 		mockMvc.perform(delete("/api/projects/1"))
 				.andExpect(status().isNoContent());
+	}
+
+	@Test
+	void vencidos_debeRetornar200() throws Exception {
+		when(proyectoService.listarVencidos()).thenReturn(List.of(
+				new Proyecto(1L, "Vencido", "d", LocalDate.now().minusDays(2), "ALTA", "PENDIENTE")));
+
+		mockMvc.perform(get("/api/projects/vencidos"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].titulo").value("Vencido"));
 	}
 }

@@ -6,7 +6,7 @@ import { AuthService } from '../services/auth.service';
 
 /**
  * Agrega el encabezado Authorization: Bearer <token> a las peticiones hacia la API
- * (excepto el login) y, ante un 401/403, limpia la sesión y redirige al login.
+ * (excepto el login) y, ante un 401 de autenticación, limpia la sesión.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
@@ -20,8 +20,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(peticion).pipe(
     catchError((error: HttpErrorResponse) => {
-      // Solo 401 = sesión inválida. 403 = autenticado pero sin permiso (no cerrar sesión).
-      if (error.status === 401 && !esLogin) {
+      // Solo cerrar sesión si el 401 viene de un endpoint de API protegido.
+      // Evita echar al login por fallos de /error u otros recursos no-API.
+      const esApi = req.url.includes('/api/');
+      if (error.status === 401 && !esLogin && esApi && !!token) {
         authService.logout();
         router.navigate(['/login']);
       }

@@ -1,0 +1,91 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Reportes</h1>
+    <p class="text-muted small mb-0">Indicadores agregados desde MySQL vía API REST protegida.</p>
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-primary" (click)="cargar()">
+    <i class="fa-solid fa-rotate me-1"></i>Actualizar
+  </button>
+</div>
+
+@if (error) {
+  <div class="alert alert-danger">{{ error }}</div>
+}
+
+@if (cargando) {
+  <div class="text-muted">Consultando /api/reportes/resumen...</div>
+} @else if (resumen) {
+  <div class="row g-3 mb-3">
+    <div class="col-md-4 col-xl">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <p class="text-muted mb-1 small">Proyectos</p>
+          <h2 class="mb-0">{{ resumen.totalProyectos }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-xl">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <p class="text-muted mb-1 small">Pendientes</p>
+          <h2 class="mb-0 text-secondary">{{ resumen.pendientes }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-xl">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <p class="text-muted mb-1 small">En progreso</p>
+          <h2 class="mb-0 text-primary">{{ resumen.enProgreso }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-xl">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <p class="text-muted mb-1 small">Completados</p>
+          <h2 class="mb-0 text-success">{{ resumen.completados }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-xl">
+      <div class="card shadow-sm h-100 border-danger">
+        <div class="card-body">
+          <p class="text-muted mb-1 small">Vencidos</p>
+          <h2 class="mb-0 text-danger">{{ resumen.vencidos }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <p class="text-muted mb-1 small">Total tareas</p>
+          <h3 class="mb-0">{{ resumen.totalTareas }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <p class="text-muted mb-1 small">Tareas pendientes</p>
+          <h3 class="mb-0">{{ resumen.tareasPendientes }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <p class="text-muted mb-1 small">Operadores</p>
+          <h3 class="mb-0">{{ resumen.totalOperadores }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-muted small mt-3 mb-0">
+    <i class="fa-solid fa-link me-1"></i>Origen de datos: <code>{{ origen }}</code>
+  </p>
+}

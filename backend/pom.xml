@@ -15,7 +15,7 @@
 	<artifactId>promanage</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>ProManage</name>
-	<description>API REST de gestión de proyectos (Avance 2) - persistencia MySQL + seguridad JWT</description>
+	<description>API REST Full Stack ProManage (Avance 3) - Angular + Spring Boot + MySQL + JWT</description>
 
 	<properties>
 		<java.version>21</java.version>

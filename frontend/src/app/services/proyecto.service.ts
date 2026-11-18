@@ -13,6 +13,16 @@ export class ProyectoService {
     return this.http.get<Proyecto[]>(this.apiUrl);
   }
 
+  buscar(texto: string): Observable<Proyecto[]> {
+    return this.http.get<Proyecto[]>(`${this.apiUrl}/buscar`, {
+      params: { texto }
+    });
+  }
+
+  porEstado(estado: string): Observable<Proyecto[]> {
+    return this.http.get<Proyecto[]>(`${this.apiUrl}/estado/${estado}`);
+  }
+
   obtener(id: number): Observable<Proyecto> {
     return this.http.get<Proyecto>(`${this.apiUrl}/${id}`);
   }
@@ -32,5 +42,10 @@ export class ProyectoService {
   /** Transacción: completa el proyecto y todas sus tareas. */
   completar(id: number): Observable<Proyecto> {
     return this.http.patch<Proyecto>(`${this.apiUrl}/${id}/completar`, {});
+  }
+
+  /** JPQL: proyectos con fecha vencida y no completados. */
+  listarVencidos(): Observable<Proyecto[]> {
+    return this.http.get<Proyecto[]>(`${this.apiUrl}/vencidos`);
   }
 }

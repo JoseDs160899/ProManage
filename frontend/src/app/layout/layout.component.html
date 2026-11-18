@@ -3,11 +3,28 @@
     <i class="fa-solid fa-layer-group"></i>
     <span>ProManage</span>
   </div>
-  <a routerLink="/projects" routerLinkActive="active">
+  <a routerLink="/projects" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
     <i class="fa-solid fa-folder-open me-2"></i>Proyectos
   </a>
-  <a href="javascript:void(0)" class="disabled-link">
+  <a routerLink="/projects/vencidos" routerLinkActive="active">
+    <i class="fa-solid fa-triangle-exclamation me-2"></i>Vencidos
+  </a>
+  <a routerLink="/mis-tareas" routerLinkActive="active">
+    <i class="fa-solid fa-list-check me-2"></i>Mis tareas
+  </a>
+  <a routerLink="/actividad" routerLinkActive="active">
+    <i class="fa-solid fa-clock-rotate-left me-2"></i>Actividad
+  </a>
+  <a routerLink="/reportes" routerLinkActive="active">
     <i class="fa-solid fa-chart-column me-2"></i>Reportes
+  </a>
+  @if (esAdmin) {
+    <a routerLink="/usuarios" routerLinkActive="active">
+      <i class="fa-solid fa-users me-2"></i>Usuarios
+    </a>
+  }
+  <a routerLink="/estado-api" routerLinkActive="active">
+    <i class="fa-solid fa-plug me-2"></i>Estado API
   </a>
 </aside>
 
@@ -26,7 +43,7 @@
     </div>
   </header>
 
-  <div class="container-fluid py-4">
+  <div class="container-fluid page-body">
     <router-outlet />
   </div>
 

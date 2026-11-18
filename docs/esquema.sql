@@ -50,6 +50,32 @@ CREATE TABLE IF NOT EXISTS tareas (
         ON DELETE SET NULL
 );
 
+-- ------------------------------------------------------------
+--  Notas / comentarios por proyecto
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS notas (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    contenido   VARCHAR(500) NOT NULL,
+    autor       VARCHAR(50)  NOT NULL,
+    creado_en   DATETIME     NOT NULL,
+    proyecto_id BIGINT       NOT NULL,
+    CONSTRAINT fk_nota_proyecto
+        FOREIGN KEY (proyecto_id) REFERENCES proyectos (id)
+        ON DELETE CASCADE
+);
+
+-- ------------------------------------------------------------
+--  Actividades (auditoría)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS actividades (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tipo        VARCHAR(80)  NOT NULL,
+    detalle     VARCHAR(255) NOT NULL,
+    usuario     VARCHAR(50)  NOT NULL,
+    creado_en   DATETIME     NOT NULL,
+    proyecto_id BIGINT       NULL
+);
+
 -- ============================================================
 --  Datos de ejemplo (equivalentes al DataInitializer)
 --  Los usuarios se insertan automáticamente desde la app con
@@ -79,3 +105,5 @@ INSERT INTO tareas (titulo, completada, proyecto_id) VALUES
 --   SELECT COUNT(*) FROM proyectos WHERE estado = 'PENDIENTE';
 -- Tareas pendientes de un proyecto:
 --   SELECT * FROM tareas WHERE proyecto_id = 1 AND completada = 0;
+-- Proyectos vencidos (fecha pasada y no completados):
+--   SELECT * FROM proyectos WHERE fecha_vencimiento < CURDATE() AND estado <> 'COMPLETADA';

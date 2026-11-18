@@ -21,6 +21,10 @@ export class LayoutComponent {
     return this.authService.rol;
   }
 
+  get esAdmin(): boolean {
+    return this.authService.esAdmin;
+  }
+
   get iniciales(): string {
     return (this.authService.username || 'U').substring(0, 2).toUpperCase();
   }

@@ -46,6 +46,8 @@ public class SecurityConfig {
 						.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 						// Recursos públicos
+						.requestMatchers("/error").permitAll()
+						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 						.requestMatchers("/api/auth/**").permitAll()
 						.requestMatchers("/api/publico/**").permitAll()
 						// Consultas (lectura): ADMIN y OPERADOR
@@ -55,13 +57,25 @@ public class SecurityConfig {
 								.hasAnyRole("ADMIN", "OPERADOR")
 						.requestMatchers(HttpMethod.GET, "/api/usuarios/operadores")
 								.hasAnyRole("ADMIN", "OPERADOR")
+						.requestMatchers(HttpMethod.GET, "/api/reportes/**")
+								.hasAnyRole("ADMIN", "OPERADOR")
+						.requestMatchers(HttpMethod.GET, "/api/tareas/mias", "/api/tareas/operador/**")
+								.hasAnyRole("ADMIN", "OPERADOR")
+						.requestMatchers(HttpMethod.GET, "/api/notas/**")
+								.hasAnyRole("ADMIN", "OPERADOR")
+						.requestMatchers(HttpMethod.GET, "/api/actividades", "/api/actividades/**")
+								.hasAnyRole("ADMIN", "OPERADOR")
+						.requestMatchers(HttpMethod.POST, "/api/notas/**")
+								.hasAnyRole("ADMIN", "OPERADOR")
 						// Completar tarea: ADMIN y OPERADOR (OPERADOR no puede desmarcar: lo valida el controller)
 						.requestMatchers(HttpMethod.PATCH, "/api/tareas/*/completar")
 								.hasAnyRole("ADMIN", "OPERADOR")
-						// Operaciones administrativas (escritura): solo ADMIN
+						// Operaciones administrativas (escritura / listado usuarios): solo ADMIN
+						.requestMatchers(HttpMethod.GET, "/api/usuarios", "/api/usuarios/**").hasRole("ADMIN")
+						.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/usuarios/**").hasRole("ADMIN")
 						.requestMatchers("/api/projects", "/api/projects/**").hasRole("ADMIN")
 						.requestMatchers("/api/tareas", "/api/tareas/**").hasRole("ADMIN")
-						.requestMatchers("/api/usuarios/**").hasRole("ADMIN")
+						.requestMatchers("/api/notas/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
 				// Sin autenticación → 401; autenticado sin rol suficiente → 403
 				.exceptionHandling(ex -> ex

@@ -23,3 +23,7 @@ frontend/.angular/
 .archify/*/
 !.archify/**/candidate.json
 skills-lock.json
+
+.deploy-secrets/
+*.env
+!deploy/promanage.env.example

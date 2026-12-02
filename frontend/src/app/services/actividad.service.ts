@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
+import { API_BASE_URL } from './api-config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Actividad } from '../models/actividad.model';
 
 @Injectable({ providedIn: 'root' })
 export class ActividadService {
-  private readonly apiUrl = 'http://localhost:8081/api/actividades';
+  private readonly apiUrl = `${API_BASE_URL}/actividades`;
 
   constructor(private http: HttpClient) {}
 

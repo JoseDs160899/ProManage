@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
+import { API_BASE_URL } from './api-config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class PublicoService {
-  private readonly apiUrl = 'http://localhost:8081/api/publico';
+  private readonly apiUrl = `${API_BASE_URL}/publico`;
 
   constructor(private http: HttpClient) {}
 

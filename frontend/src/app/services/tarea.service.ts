@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
+import { API_BASE_URL } from './api-config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Tarea } from '../models/tarea.model';
 
 @Injectable({ providedIn: 'root' })
 export class TareaService {
-  private readonly apiUrl = 'http://localhost:8081/api/tareas';
+  private readonly apiUrl = `${API_BASE_URL}/tareas`;
 
   constructor(private http: HttpClient) {}
 

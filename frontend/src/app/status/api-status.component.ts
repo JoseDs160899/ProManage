@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../services/api-config';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PublicoService } from '../services/publico.service';
@@ -20,7 +21,7 @@ export class ApiStatusComponent implements OnInit {
   estado?: Record<string, unknown>;
   cargando = true;
   error = '';
-  ruta = 'GET http://localhost:8081/api/publico/saludo';
+  ruta = `GET ${API_BASE_URL}/publico/saludo`;
 
   ngOnInit(): void {
     this.probar();

@@ -44,3 +44,17 @@ ProManage/
 - Guía de demo: `docs/GUIA_DEMO_AVANCE3.md`
 - Esquema SQL: `database/script_base_datos.sql`
 - Diagrama de arquitectura (Archify): `docs/diagrama_arquitectura_promanage.html` (también `.svg`)
+- Despliegue (informe): `docs/DESPLIEGUE.md`
+- Despliegue (operativo): `deploy/README.md`
+
+## Producción / despliegue
+
+| | |
+|--|--|
+| URL | http://167.148.33.105/promanage/ |
+| API | http://167.148.33.105/promanage/api/ |
+| CD | GitHub Actions → `.github/workflows/deploy-promanage.yml` |
+| Guía operativa | [`deploy/README.md`](deploy/README.md) |
+| Rubro informe (despliegue) | [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md) |
+
+Login demo en producción: `admin` / `Admin123`.

@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
+import { API_BASE_URL } from './api-config';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { LoginRequest, LoginResponse } from '../models/auth.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly apiUrl = 'http://localhost:8081/api/auth';
+  private readonly apiUrl = `${API_BASE_URL}/auth`;
   private readonly TOKEN_KEY = 'promanage_token';
   private readonly USER_KEY = 'promanage_user';
   private readonly ROL_KEY = 'promanage_rol';

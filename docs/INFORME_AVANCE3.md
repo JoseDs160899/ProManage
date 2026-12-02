@@ -50,7 +50,7 @@ Angular (puerto 4200) consume la API en `http://localhost:8081`. CORS permite el
 | Mis tareas | Sí | Mis tareas | Sí | — |
 | Alta usuarios | Sí | Usuarios (ADMIN) | Sí | — |
 | Paginación avanzada | No | No | — | Sí |
-| Despliegue remoto | No | No | — | Sí |
+| Despliegue remoto | Sí | Sí (Nginx `/promanage`) | Sí | HTTPS / dominio |
 
 ## 5. Arquitectura y estructura Full Stack
 **Frontend Angular 19**
@@ -133,10 +133,13 @@ Evidencias mínimas:
 **Pendiente priorizado:**
 1. Paginación y validaciones avanzadas.
 2. Manejo de errores HTTP más descriptivo en UI.
-3. Despliegue (backend + frontend + MySQL).
+3. HTTPS (Let’s Encrypt) y dominio propio.
+
+**Publicación actual:** http://167.148.33.105/promanage/ — detalle en `docs/DESPLIEGUE.md` y `deploy/README.md`.
 
 ## 12. Anexos técnicos
-- Diagrama arquitectura (frontend–REST–backend–MySQL).
+- Diagrama arquitectura (frontend–REST–backend–MySQL): `docs/diagrama_arquitectura_promanage.html`.
 - Listado de endpoints (rubro 6 / README).
 - Fragmentos: interceptor JWT, `SecurityConfig`, `PublicoService`, `ReporteController`.
 - `docs/GUIA_DEMO_AVANCE3.md`, `database/script_base_datos.sql`.
+- Despliegue: `docs/DESPLIEGUE.md`, `deploy/README.md`, `.github/workflows/deploy-promanage.yml`.

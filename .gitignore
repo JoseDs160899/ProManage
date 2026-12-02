@@ -16,3 +16,10 @@ frontend/.angular/
 .settings/
 .vscode/
 .metals/
+
+# Archify (CLI local / skills)
+.tools/
+.agents/
+.archify/*/
+!.archify/**/candidate.json
+skills-lock.json

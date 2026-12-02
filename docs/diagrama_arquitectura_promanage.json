@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ProManage — Arquitectura Full Stack",
+    "locale": "es",
+    "output": "docs/diagrama_arquitectura_promanage.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:JoseDs160899/ProManage.git",
+      "revision": "3be2d71b7befd75c30c8631283cc3f1bb718580f",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "usuario",
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "ADMIN / OPERADOR",
+      "icon": "person",
+      "explanation": "Accede desde el navegador a la SPA Angular. El rol determina menús y permisos de escritura.",
+      "sources": [
+        {
+          "path": "frontend/src/app/app.routes.ts",
+          "line": 16,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "angular",
+      "type": "frontend",
+      "label": "Angular 19",
+      "sublabel": "SPA :4200",
+      "tag": "HttpClient + guards",
+      "explanation": "Pantallas, rutas protegidas con authGuard, servicios HttpClient y authInterceptor que adjunta Bearer JWT.",
+      "sources": [
+        {
+          "path": "frontend/src/app/services/proyecto.service.ts",
+          "line": 6,
+          "end_line": 39
+        },
+        {
+          "path": "frontend/src/app/interceptors/auth.interceptor.ts",
+          "line": 11,
+          "end_line": 32
+        },
+        {
+          "path": "frontend/src/app/services/auth.service.ts",
+          "line": 7,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Spring Boot 3.4",
+      "sublabel": "API REST :8081",
+      "tag": "Controllers → Services → JPA",
+      "explanation": "Expone /api/*: proyectos, tareas, notas, usuarios, reportes y actividades.",
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/example/promanage/controller/ProyectoController.java",
+          "line": 14,
+          "end_line": 69
+        },
+        {
+          "path": "backend/src/main/resources/application.properties",
+          "line": 1,
+          "end_line": 1
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "type": "security",
+      "label": "Spring Security",
+      "sublabel": "JWT + roles",
+      "tag": "STATELESS",
+      "explanation": "Login público emite JWT. JwtAuthenticationFilter valida Bearer; SecurityConfig aplica roles y CORS.",
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/example/promanage/config/SecurityConfig.java",
+          "line": 37,
+          "end_line": 85
+        },
+        {
+          "path": "backend/src/main/java/com/example/promanage/security/JwtAuthenticationFilter.java",
+          "line": 22,
+          "end_line": 50
+        },
+        {
+          "path": "backend/src/main/java/com/example/promanage/controller/AuthController.java",
+          "line": 16,
+          "end_line": 46
+        }
+      ]
+    },
+    {
+      "id": "repos",
+      "type": "backend",
+      "label": "Repositorios JPA",
+      "sublabel": "JPQL / CRUD",
+      "explanation": "Interfaces Spring Data JPA con consultas JPQL (búsqueda, filtros, vencidos, conteos).",
+      "sources": [
+        {
+          "path": "backend/src/main/java/com/example/promanage/repository/ProyectoRepository.java",
+          "line": 12,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL",
+      "sublabel": "promanage :3307",
+      "tag": "ddl-auto=update",
+      "explanation": "Persistencia de usuarios, proyectos, tareas, notas y actividades.",
+      "sources": [
+        {
+          "path": "backend/src/main/resources/application.properties",
+          "line": 9,
+          "end_line": 21
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Frontend",
+      "wraps": [
+        "angular"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Backend (Spring Boot)",
+      "wraps": [
+        "api",
+        "security",
+        "repos"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Rutas protegidas JWT",
+      "wraps": [
+        "api",
+        "security"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-ui",
+      "from": "usuario",
+      "to": "angular",
+      "label": "navegador",
+      "variant": "emphasis"
+    },
+    {
+      "id": "login",
+      "from": "angular",
+      "to": "security",
+      "label": "POST /api/auth/login",
+      "variant": "security"
+    },
+    {
+      "id": "rest",
+      "from": "angular",
+      "to": "api",
+      "label": "REST + Bearer JWT",
+      "variant": "emphasis"
+    },
+    {
+      "id": "jwt-check",
+      "from": "security",
+      "to": "api",
+      "label": "valida roles",
+      "variant": "security"
+    },
+    {
+      "id": "api-repos",
+      "from": "api",
+      "to": "repos",
+      "label": "servicios"
+    },
+    {
+      "id": "jpa-sql",
+      "from": "repos",
+      "to": "mysql",
+      "label": "JPA / SQL"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Flujo principal",
+      "items": [
+        "Usuario ↔ Angular (UI y formularios)",
+        "Angular → Spring Boot vía HttpClient /api/*",
+        "Repositorios JPA → MySQL (promanage)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Seguridad",
+      "items": [
+        "Login emite JWT (AuthController)",
+        "authInterceptor agrega Authorization: Bearer",
+        "Roles ADMIN (escritura) y OPERADOR (lectura + tareas/notas)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Puertos locales",
+      "items": [
+        "Frontend Angular: 4200",
+        "Backend Spring Boot: 8081",
+        "MySQL (Laragon): 3307"
+      ]
+    }
+  ]
+}

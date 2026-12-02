@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7c390efe-e96c-4988-8634-bba1f4ca888e",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "d:\\proyecto-spring-boot\\ProManage\\.archify\\promanage-architecture-20261202-1103\\candidate.json",
+  "output": "D:\\proyecto-spring-boot\\ProManage\\docs\\diagrama_arquitectura_promanage.html",
+  "specification": {
+    "sha256": "0fb056b3008d8b4ae36574230cfdc65588e19d93b1032088373c46820f31798c",
+    "bytes": 5817
+  },
+  "artifact": {
+    "sha256": "a25658849573fbae9f5e81aa577d1c4cd611bbb3bd21a09891eb4a55df2f5a53",
+    "bytes": 952446
+  }
+}

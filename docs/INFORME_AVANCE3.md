@@ -139,4 +139,4 @@ Evidencias mínimas:
 - Diagrama arquitectura (frontend–REST–backend–MySQL).
 - Listado de endpoints (rubro 6 / README).
 - Fragmentos: interceptor JWT, `SecurityConfig`, `PublicoService`, `ReporteController`.
-- `docs/GUIA_DEMO_AVANCE3.md`, `docs/esquema.sql`.
+- `docs/GUIA_DEMO_AVANCE3.md`, `database/script_base_datos.sql`.

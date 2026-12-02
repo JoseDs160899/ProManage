@@ -93,7 +93,7 @@ backend/src/main/java/com/example/promanage/
 (captura: estructura de paquetes en el IDE)
 
 ## 6. Persistencia de datos con Spring Boot
-- **Motor:** MySQL (base `promanage`). Esquema en `docs/esquema.sql`.
+- **Motor:** MySQL (base `promanage`). Esquema en `database/script_base_datos.sql`.
 - **Entidades JPA:** `Proyecto` (1) — (N) `Tarea`; `Usuario`.
 - **Repositorios:** interfaces que extienden `JpaRepository`.
 - **Conexión** (`application.properties`):
@@ -175,7 +175,7 @@ Guía reproducible paso a paso en `docs/GUIA_PRUEBAS.md`. Evidencias mínimas:
 - **Pendiente:** gestión de tareas en el frontend, paginación/validaciones y despliegue.
 
 ## 12. Anexos técnicos
-- `docs/esquema.sql` — esquema relacional y datos de ejemplo.
+- `database/script_base_datos.sql` — esquema relacional y datos de ejemplo.
 - `docs/GUIA_PRUEBAS.md` — comandos de prueba (evidencias).
 - Diagrama entidad-relación: `proyectos (1) —— (N) tareas`; `usuarios`.
 - Listado de endpoints: ver `README.md`.

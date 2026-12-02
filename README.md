@@ -14,7 +14,8 @@ Gestión de proyectos Full Stack: **Angular 19** + **Spring Boot 3.4.5** + **MyS
 ProManage/
   backend/   Spring Boot (puerto 8081)
   frontend/  Angular (puerto 4200)
-  docs/      INFORME_AVANCE3.md, GUIA_DEMO_AVANCE3.md, ...
+  database/  script_base_datos.sql
+  docs/      informes, guías, diagrama de arquitectura (HTML/SVG)
 ```
 
 ## Arranque
@@ -41,4 +42,5 @@ ProManage/
 ## Documentación
 - Informe Avance 3: `docs/INFORME_AVANCE3.md`
 - Guía de demo: `docs/GUIA_DEMO_AVANCE3.md`
-- Esquema SQL: `docs/esquema.sql`
+- Esquema SQL: `database/script_base_datos.sql`
+- Diagrama de arquitectura (Archify): `docs/diagrama_arquitectura_promanage.html` (también `.svg`)
